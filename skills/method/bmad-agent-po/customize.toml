@@ -118,6 +118,15 @@ checks.set = []  # every entry in an epic's breakdown
 checks.tree = []  # the initiative and its epic envelopes
 checks.dependencies = []  # missing prerequisites; with set and tree
 checks.closure = []  # a container before it closes
+# Example, in _bmad/custom/bmad-agent-po.toml, for work that crosses a trust boundary (input it does not control, who may do or see what, secrets, another tenant's data): a criterion per boundary saying what the crossing gets instead, and the check that finds a ticket without one.
+#   [agent]
+#   persistent_facts = [
+#     "Where a ticket crosses a trust boundary (input it does not control, who may do or see what, secrets, another tenant's data), its full criteria say per boundary what the crossing gets instead: a caller without the right or untrusted input refused, a secret or another tenant's data withheld. Such a criterion names the caller, what they attempt and what they get instead; \"is secure\" or \"is validated\" is not a check. An input silent on what must never be allowed at a boundary it crosses is an `Open question:` line, never an invented answer.",
+#   ]
+#   [workflow]
+#   checks.ticket = [
+#     "A ticket with full criteria that crosses a trust boundary (input it does not control, who may do or see what, secrets, another tenant's data) has a criterion per boundary saying what the crossing gets instead (a caller without the right or untrusted input refused, a secret or another tenant's data withheld).",
+#   ]
 
 # Self-validation. Lands in references/spec.md, Self-validate.
 spec_self_validate = """

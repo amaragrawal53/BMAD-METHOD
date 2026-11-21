@@ -29,6 +29,13 @@ activation_steps_append = []
 #   - a literal sentence, e.g. "End-to-end tests run against the staging seed, never production."
 #   - a file reference prefixed with `file:`, e.g. "file:{project-root}/docs/testing.md"
 #     (glob patterns are supported; the file's contents are loaded and treated as facts).
+#
+# Example, in _bmad/custom/bmad-qa-generate-e2e-tests.toml: a refusal scenario
+# per trust boundary the feature crosses.
+#
+# persistent_facts = [
+#   "Where the feature crosses a trust boundary (input it does not control, who may do or see what, secrets, another tenant's data), the scenario list has one scenario per boundary for what the crossing gets instead: a caller without the right or untrusted input refused, a secret or another tenant's data withheld.",
+# ]
 
 persistent_facts = []
 

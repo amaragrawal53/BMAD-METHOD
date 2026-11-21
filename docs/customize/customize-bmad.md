@@ -272,6 +272,73 @@ If {plan_file} names a `ticket`, do the following before dispatch:
 Leave the frozen intent unchanged.
 ```
 
+### Check trust boundaries from ticket to end-to-end tests
+
+Where work accepts input it does not control, decides who may do or see
+what, or holds secrets or another tenant's data, these overrides make each
+stage say what the crossing gets instead — a caller without the right or
+untrusted input refused, a secret or another tenant's data withheld — and
+check for it. Each skill's `customize.toml` carries the same example beside
+the field it sets. Nothing changes until you set it.
+
+```toml
+# _bmad/custom/bmad-agent-po.toml
+[agent]
+persistent_facts = [
+  "Where a ticket crosses a trust boundary (input it does not control, who may do or see what, secrets, another tenant's data), its full criteria say per boundary what the crossing gets instead: a caller without the right or untrusted input refused, a secret or another tenant's data withheld. Such a criterion names the caller, what they attempt and what they get instead; \"is secure\" or \"is validated\" is not a check. An input silent on what must never be allowed at a boundary it crosses is an `Open question:` line, never an invented answer.",
+]
+
+[workflow]
+checks.ticket = [
+  "A ticket with full criteria that crosses a trust boundary (input it does not control, who may do or see what, secrets, another tenant's data) has a criterion per boundary saying what the crossing gets instead (a caller without the right or untrusted input refused, a secret or another tenant's data withheld).",
+]
+```
+
+```toml
+# _bmad/custom/bmad-architecture.toml
+[workflow]
+# Copy the skill's assets/spine-template.md to this path and add a row to its Conventions table:
+# | Trust boundaries (input the system does not control, who checks a caller's right and where, ownership checks on shared data, secrets) | |
+spine_template = "{project-root}/_bmad/custom/bmad-architecture-spine-template.md"
+
+finalize_reviewers = [
+  "Walk every trust boundary the spine crosses — input the system does not control, a caller whose right must be checked, data one tenant or user could reach that belongs to another, a secret — and for each ask: who checks it, where, and what does a unit one level down do when the check is missing? A boundary where two compliant units could answer differently, or neither would check, is a hole to close with a new or tightened AD, or a Deferred line naming who decides it.",
+]
+```
+
+```toml
+# _bmad/custom/bmad-build.toml (and the same in bmad-build-auto.toml)
+[workflow]
+persistent_facts = [
+  "The plan's I/O & Edge-Case Matrix carries one ABUSE_CASE row per trust boundary the change crosses (input it does not control, a caller whose right must be checked, secrets, another tenant's data): Input / State is the caller without the right or the untrusted input, Expected Output / Behavior is what they get instead. A change that crosses no boundary has no such row.",
+]
+
+# The oneshot route deletes the matrix, so a boundary-crossing change goes to
+# full whatever its size. Strings replace, so the whole instruction is repeated.
+route_selection = """
+Decide whether to use a coding subagent (full) or implement directly (oneshot).
+Using the information already gathered, with no further reading and minimal
+extra reasoning, estimate the lines of code to add or modify.
+100 lines or fewer: oneshot. Otherwise: full.
+If the change touches more than five files and is not simple or mechanical,
+consider upgrading to full.
+If the change crosses a trust boundary (input it does not control, who may do
+or see what, secrets, another tenant's data): full, whatever the size.
+"""
+```
+
+```toml
+# _bmad/custom/bmad-qa-generate-e2e-tests.toml
+[workflow]
+persistent_facts = [
+  "Where the feature crosses a trust boundary (input it does not control, who may do or see what, secrets, another tenant's data), the scenario list has one scenario per boundary for what the crossing gets instead: a caller without the right or untrusted input refused, a secret or another tenant's data withheld.",
+]
+```
+
+The full route's test audit already requires a passing test for every
+matrix row, so the `ABUSE_CASE` row is what makes the refusal a required
+test. `bmad-code-review`'s thorough lenses still review the code itself.
+
 ## Override one rendered invocation
 
 To change a skill's customization for one run only, add `--set key=value`

@@ -23,6 +23,15 @@ activation_steps_append = []
 # Facts kept in context for the whole run.
 # Entries are literal text or file references prefixed with "file:".
 # File entries may use globs and are loaded during activation.
+#
+# Example, in _bmad/custom/bmad-build.toml: one ABUSE_CASE row per trust
+# boundary in the plan's I/O & Edge-Case Matrix, which the full route's test
+# audit then requires a passing test for. Pair it with the route_selection
+# example below, since the oneshot route deletes the matrix.
+#
+# persistent_facts = [
+#   "The plan's I/O & Edge-Case Matrix carries one ABUSE_CASE row per trust boundary the change crosses (input it does not control, a caller whose right must be checked, secrets, another tenant's data): Input / State is the caller without the right or the untrusted input, Expected Output / Behavior is what they get instead. A change that crosses no boundary has no such row.",
+# ]
 
 persistent_facts = []
 
@@ -33,6 +42,21 @@ persistent_facts = []
 route = "auto"
 
 # Automatic route selection. Replace the whole instruction to change the rule.
+#
+# Example, in _bmad/custom/bmad-build.toml: a change that crosses a trust
+# boundary goes to full whatever its size, so it gets a plan matrix and the
+# test audit. Strings replace, so the whole instruction is repeated.
+#
+# route_selection = """
+# Decide whether to use a coding subagent (full) or implement directly (oneshot).
+# Using the information already gathered, with no further reading and minimal
+# extra reasoning, estimate the lines of code to add or modify.
+# 100 lines or fewer: oneshot. Otherwise: full.
+# If the change touches more than five files and is not simple or mechanical,
+# consider upgrading to full.
+# If the change crosses a trust boundary (input it does not control, who may do
+# or see what, secrets, another tenant's data): full, whatever the size.
+# """
 
 route_selection = """
 Decide whether to use a coding subagent (full) or implement directly (oneshot).
@@ -41,8 +65,6 @@ extra reasoning, estimate the lines of code to add or modify.
 100 lines or fewer: oneshot. Otherwise: full.
 If the change touches more than five files and is not simple or mechanical,
 consider upgrading to full.
-If the change crosses a trust boundary (input it does not control, who may do
-or see what, secrets, another tenant's data): full, whatever the size.
 """
 
 # Instruction run after Build completes.

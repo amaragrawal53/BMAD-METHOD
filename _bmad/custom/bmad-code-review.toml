@@ -1,0 +1,15 @@
+# Optional security lens for bmad-code-review (BMad 7.3+), kept from upstream PR #3069, which was not merged.
+# To use: copy this file and review-prompts/ into <project>/_bmad/custom/. It runs on `high` effort reviews.
+
+[[workflow.high_lenses]]
+id = "security-vulnerability"
+name = "Security Vulnerability Reviewer"
+instruction = """
+Launch a context-free subagent with this prompt:
+
+Read `{project-root}/_bmad/custom/review-prompts/security-vulnerability.md` completely and follow it as your review instructions.
+
+Review content: the unified diff at `{diff_file}`. Read that file — it is the content under review.
+
+Review by inspection only. Do not modify code, run builds or tests, or invoke quality gates. Do not invoke any skill, and do not spawn subagents of your own — you are the reviewer. If the instruction file is unreadable, report that exact failure and stop. Return your findings as text in your final message; do not route them through any findings-reporting tool the host may offer.
+"""
